@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#2c3e50">
+    <title>Санхүү - ЭНХБОЛД</title>
+    <link rel="stylesheet" href="finance.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="pdf-processor.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="financial-header">
+        <h1>Санхүү</h1>
+    </header>
+
+    <!-- Main Content -->
+    <main class="financial-main">
+        <div class="financial-container">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <button class="sidebar-btn active" data-view="expense">
+                    <i class="fas fa-arrow-down"></i>
+                    <span>Зарлага</span>
+                </button>
+                <button class="sidebar-btn" data-view="income">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>Орлого</span>
+                </button>
+            </aside>
+
+            <!-- Content Area -->
+            <div class="content-area">
+
+                <!-- Expense View -->
+                <div class="view-content expense-view">
+                    <div class="content-grid">
+                        <!-- Expense Categorization -->
+                        <section class="expense-category">
+                            <div class="section-header">
+                                <h2>ЗАРЛАГЫН АНГИЛАЛ</h2>
+                            </div>
+                            <div class="donut-chart-container">
+                                <div class="donut-chart">
+                                    <svg class="chart-svg" viewBox="0 0 200 200" id="expenseDonutChart">
+                                        <circle class="chart-bg" cx="100" cy="100" r="80" fill="none" stroke="#e0e0e0" stroke-width="30"/>
+                                        <!-- Динамик сегментүүд -->
+                                    </svg>
+                                    <div class="chart-center">
+                                        <div class="chart-label">Нийт зарлага</div>
+                                        <div class="chart-amount" id="totalExpenseAmount">0₮</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="category-legend" id="expenseLegend"></div>
+                        </section>
+
+                        <!-- Monthly Performance -->
+                        <section class="monthly-performance">
+                            <div class="section-header">
+                                <h2>ЭНЭ САРЫН ҮЗҮҮЛЭЛТ</h2>
+                            </div>
+                            <div class="performance-cards">
+                                <div class="perf-card">
+                                    <div class="perf-label">Дундаж зарлага</div>
+                                    <div class="perf-value" id="avgExpense">0₮</div>
+                                </div>
+                                <div class="perf-card">
+                                    <div class="perf-label">Гүйлгээний тоо</div>
+                                    <div class="perf-value" id="expenseCount">0</div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- 6 Month Comparison -->
+                        <section class="comparison-section">
+                            <h2>6 САРЫН ЗАРЛАГЫН ХАРЬЦУУЛАЛТ</h2>
+                            <div class="chart-container">
+                                <svg class="line-chart" viewBox="0 0 320 200" id="expenseLineChart">
+                                    <defs>
+                                        <linearGradient id="gradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                            <stop offset="0%" style="stop-color:#9b59b6;stop-opacity:0.3" />
+                                            <stop offset="100%" style="stop-color:#9b59b6;stop-opacity:0" />
+                                        </linearGradient>
+                                    </defs>
+                                    <!-- Динамик график -->
+                                </svg>
+                            </div>
+                        </section>
+
+                        <!-- Last 5 Transactions -->
+                        <section class="transactions-section">
+                            <div class="section-header">
+                                <h2>СҮҮЛИЙН ЗАРЛАГЫН ГҮЙЛГЭЭ</h2>
+                                <span class="total-text">Нийт</span>
+                            </div>
+                            <div class="transactions-list" id="expenseTransactionsList">
+                                <!-- Динамик гүйлгээнүүд -->
+                            </div>
+                        </section>
+                    </div>
+                </div>
+
+                <!-- Income View -->
+                <div class="view-content income-view hidden">
+                    <div class="content-grid">
+                        <!-- Income Categorization -->
+                        <section class="expense-category income-category">
+                            <div class="section-header">
+                                <h2>ОРЛОГЫН АНГИЛАЛ</h2>
+                            </div>
+                            <div class="donut-chart-container">
+                                <div class="donut-chart">
+                                    <svg class="chart-svg" viewBox="0 0 200 200" id="incomeDonutChart">
+                                        <circle class="chart-bg" cx="100" cy="100" r="80" fill="none" stroke="#e0e0e0" stroke-width="30"/>
+                                        <!-- Динамик сегментүүд -->
+                                    </svg>
+                                    <div class="chart-center">
+                                        <div class="chart-label">Нийт орлого</div>
+                                        <div class="chart-amount income-amount" id="totalIncomeAmount">0₮</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="category-legend" id="incomeLegend"></div>
+                        </section>
+
+                        <!-- Monthly Performance -->
+                        <section class="monthly-performance">
+                            <div class="section-header">
+                                <h2>ЭНЭ САРЫН ҮЗҮҮЛЭЛТ</h2>
+                            </div>
+                            <div class="performance-cards">
+                                <div class="perf-card">
+                                    <div class="perf-label">Дундаж орлого</div>
+                                    <div class="perf-value" id="avgIncome">0₮</div>
+                                </div>
+                                <div class="perf-card">
+                                    <div class="perf-label">Гүйлгээний тоо</div>
+                                    <div class="perf-value" id="incomeCount">0</div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- 6 Month Income Comparison -->
+                        <section class="comparison-section">
+                            <h2>6 САРЫН ОРЛОГЫН ХАРЬЦУУЛАЛТ</h2>
+                            <div class="chart-container">
+                                <svg class="line-chart" viewBox="0 0 320 200" id="incomeLineChart">
+                                    <defs>
+                                        <linearGradient id="gradient-income" x1="0%" y1="0%" x2="0%" y2="100%">
+                                            <stop offset="0%" style="stop-color:#ffc107;stop-opacity:0.3" />
+                                            <stop offset="100%" style="stop-color:#ffc107;stop-opacity:0" />
+                                        </linearGradient>
+                                    </defs>
+                                    <!-- Динамик график -->
+                                </svg>
+                            </div>
+                        </section>
+
+                        <!-- Last 5 Income Transactions -->
+                        <section class="transactions-section">
+                            <div class="section-header">
+                                <h2>СҮҮЛИЙН ОРЛОГЫН ГҮЙЛГЭЭ</h2>
+                                <span class="total-text">Нийт</span>
+                            </div>
+                            <div class="transactions-list" id="incomeTransactionsList">
+                                <!-- Динамик гүйлгээнүүд -->
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Санхүүгийн Dashboard
+        class FinancialDashboard {
+            constructor() {
+                this.processor = new PDFProcessor();
+                this.colors = ['#9b59b6', '#4a90e2', '#e74c3c', '#27ae60', '#f39c12', '#1abc9c', '#d4a574', '#8fa3b0'];
+                this.icons = {
+                    'Хоол, хүнс': 'fa-utensils',
+                    'Хувцас хэрэглэл': 'fa-tshirt',
+                    'Тээвэр': 'fa-car',
+                    'Шилжүүлэг': 'fa-exchange-alt',
+                    'Төлбөр': 'fa-receipt',
+                    'Орлого': 'fa-money-bill-wave',
+                    'Бусад': 'fa-ellipsis-h'
+                };
+            }
+
+            async init() {
+                if (localStorage.getItem('hasUploaded') !== 'true') {
+                    window.location.href = 'upload.html';
+                    return;
+                }
+
+                await this.loadPDFData();
+                this.setupViewSwitching();
+            }
+
+            async loadPDFData() {
+                try {
+                    const fileData = localStorage.getItem('uploadedFileData');
+                    
+                    if (fileData) {
+                        const parsed = JSON.parse(fileData);
+                        const byteCharacters = atob(parsed.data.split(',')[1]);
+                        const byteNumbers = new Array(byteCharacters.length);
+                        for (let i = 0; i < byteCharacters.length; i++) {
+                            byteNumbers[i] = byteCharacters.charCodeAt(i);
+                        }
+                        const byteArray = new Uint8Array(byteNumbers);
+                        const blob = new Blob([byteArray], { type: 'application/pdf' });
+                        const file = new File([blob], parsed.name, { type: 'application/pdf' });
+
+                        const text = await this.processor.readPDF(file);
+                        this.processor.parseTransactions(text);
+                    }
+
+                    this.renderExpenseData();
+                    this.renderIncomeData();
+
+                } catch (error) {
+                    console.error('Алдаа:', error);
+                    this.showNoData();
+                }
+            }
+
+            showNoData() {
+                document.getElementById('expenseTransactionsList').innerHTML = 
+                    '<div class="no-data">PDF файлаас өгөгдөл олдсонгүй</div>';
+                document.getElementById('incomeTransactionsList').innerHTML = 
+                    '<div class="no-data">PDF файлаас өгөгдөл олдсонгүй</div>';
+            }
+
+            formatNumber(num) {
+                return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+
+            // ЗАРЛАГЫН ӨГӨГДӨЛ
+            renderExpenseData() {
+                const total = this.processor.getTotalExpenses();
+                const avg = this.processor.getAverageExpense();
+                const categories = this.processor.getExpenseCategories();
+                const monthly = this.processor.getMonthlyExpenses();
+                const transactions = this.processor.getLastTransactions(5, 'expense');
+
+                document.getElementById('totalExpenseAmount').textContent = this.formatNumber(total) + '₮';
+                document.getElementById('avgExpense').textContent = this.formatNumber(avg) + '₮';
+                document.getElementById('expenseCount').textContent = this.processor.expenses.length;
+
+                this.drawDonutChart('expenseDonutChart', categories, total);
+                this.drawLegend('expenseLegend', categories, total);
+                this.drawLineChart('expenseLineChart', monthly, '#9b59b6', 'gradient');
+                this.renderTransactions('expenseTransactionsList', transactions, 'purple');
+            }
+
+            // ОРЛОГЫН ӨГӨГДӨЛ
+            renderIncomeData() {
+                const total = this.processor.getTotalIncome();
+                const avg = this.processor.getAverageIncome();
+                const monthly = this.processor.getMonthlyIncome();
+                const transactions = this.processor.getLastTransactions(5, 'income');
+
+                const categories = this.processor.incomes.reduce((acc, t) => {
+                    acc[t.category] = (acc[t.category] || 0) + t.amount;
+                    return acc;
+                }, {});
+
+                document.getElementById('totalIncomeAmount').textContent = this.formatNumber(total) + '₮';
+                document.getElementById('avgIncome').textContent = this.formatNumber(avg) + '₮';
+                document.getElementById('incomeCount').textContent = this.processor.incomes.length;
+
+                this.drawDonutChart('incomeDonutChart', categories, total);
+                this.drawLegend('incomeLegend', categories, total);
+                this.drawLineChart('incomeLineChart', monthly, '#ffc107', 'gradient-income');
+                this.renderTransactions('incomeTransactionsList', transactions, 'yellow');
+            }
+
+            // DONUT CHART
+            drawDonutChart(svgId, categories, total) {
+                const svg = document.getElementById(svgId);
+                const circumference = 2 * Math.PI * 80;
+                let offset = 0;
+
+                svg.querySelectorAll('.chart-segment').forEach(s => s.remove());
+
+                if (total === 0) return;
+
+                Object.entries(categories).forEach(([cat, amount], i) => {
+                    const pct = amount / total;
+                    const dash = pct * circumference;
+                    const color = this.colors[i % this.colors.length];
+
+                    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    circle.setAttribute('class', 'chart-segment');
+                    circle.setAttribute('cx', '100');
+                    circle.setAttribute('cy', '100');
+                    circle.setAttribute('r', '80');
+                    circle.setAttribute('fill', 'none');
+                    circle.setAttribute('stroke', color);
+                    circle.setAttribute('stroke-width', '30');
+                    circle.setAttribute('stroke-dasharray', `${dash} ${circumference}`);
+                    circle.setAttribute('stroke-dashoffset', `${-offset}`);
+                    circle.setAttribute('transform', 'rotate(-90 100 100)');
+                    svg.appendChild(circle);
+                    offset += dash;
+                });
+            }
+
+            // LEGEND
+            drawLegend(containerId, categories, total) {
+                const container = document.getElementById(containerId);
+                container.innerHTML = '';
+                if (total === 0) return;
+
+                Object.entries(categories).forEach(([cat, amount], i) => {
+                    const pct = ((amount / total) * 100).toFixed(1);
+                    const color = this.colors[i % this.colors.length];
+                    const item = document.createElement('div');
+                    item.className = 'legend-item';
+                    item.innerHTML = `
+                        <span class="legend-color" style="background:${color}"></span>
+                        <span class="legend-text">${cat}</span>
+                        <span class="legend-value">${this.formatNumber(amount)}₮ (${pct}%)</span>
+                    `;
+                    container.appendChild(item);
+                });
+            }
+
+            // LINE CHART
+            drawLineChart(svgId, data, color, gradientId) {
+                const svg = document.getElementById(svgId);
+                svg.querySelectorAll('polyline, polygon, .chart-labels, .data-points').forEach(el => el.remove());
+
+                const max = Math.max(...data, 1);
+                const chartH = 120, bottom = 150, startX = 25, step = 55;
+
+                const points = data.map((v, i) => {
+                    const x = startX + i * step;
+                    const y = bottom - (v / max) * chartH;
+                    return `${x},${y}`;
+                }).join(' ');
+
+                // Area
+                const areaPoints = points + ` ${startX + (data.length - 1) * step},${bottom} ${startX},${bottom}`;
+                const polygon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+                polygon.setAttribute('class', 'chart-area');
+                polygon.setAttribute('points', areaPoints);
+                polygon.setAttribute('fill', `url(#${gradientId})`);
+                svg.appendChild(polygon);
+
+                // Line
+                const polyline = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+                polyline.setAttribute('class', 'chart-line');
+                polyline.setAttribute('points', points);
+                polyline.setAttribute('fill', 'none');
+                polyline.setAttribute('stroke', color);
+                polyline.setAttribute('stroke-width', '3');
+                svg.appendChild(polyline);
+
+                // Data points
+                const pointsG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                pointsG.setAttribute('class', 'data-points');
+                data.forEach((v, i) => {
+                    const x = startX + i * step;
+                    const y = bottom - (v / max) * chartH;
+                    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    circle.setAttribute('cx', x);
+                    circle.setAttribute('cy', y);
+                    circle.setAttribute('r', '4');
+                    circle.setAttribute('fill', color);
+                    pointsG.appendChild(circle);
+                });
+                svg.appendChild(pointsG);
+
+                // Labels - товч хэлбэрээр (жишээ: 7-р сар -> 7)
+                const labelsG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                labelsG.setAttribute('class', 'chart-labels');
+                const now = new Date();
+                for (let i = 5; i >= 0; i--) {
+                    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+                    const x = startX + (5 - i) * step;
+                    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    text.setAttribute('x', x);
+                    text.setAttribute('y', '175');
+                    text.setAttribute('class', 'label');
+                    text.textContent = `${d.getMonth() + 1}сар`;
+                    labelsG.appendChild(text);
+                }
+                svg.appendChild(labelsG);
+            }
+
+            // TRANSACTIONS LIST
+            renderTransactions(containerId, transactions, colorClass) {
+                const container = document.getElementById(containerId);
+                container.innerHTML = '';
+
+                if (!transactions.length) {
+                    container.innerHTML = '<div class="no-data">Гүйлгээ олдсонгүй</div>';
+                    return;
+                }
+
+                transactions.forEach(tx => {
+                    const icon = this.icons[tx.category] || 'fa-receipt';
+                    const amount = Math.abs(tx.amount);
+                    const amtClass = tx.type === 'income' ? 'positive' : 'negative';
+                    const prefix = tx.type === 'income' ? '+' : '-';
+                    const date = tx.date ? new Date(tx.date).toLocaleDateString('mn-MN') : '';
+
+                    const item = document.createElement('div');
+                    item.className = 'transaction-item';
+                    item.innerHTML = `
+                        <div class="transaction-icon ${colorClass}">
+                            <i class="fas ${icon}"></i>
+                        </div>
+                        <div class="transaction-details">
+                            <div class="transaction-desc">${tx.description.toUpperCase().slice(0, 25)}</div>
+                            <div class="transaction-category">${tx.category}${date ? ' • ' + date : ''}</div>
+                        </div>
+                        <div class="transaction-amount ${amtClass}">${prefix}${this.formatNumber(amount)}₮</div>
+                    `;
+                    container.appendChild(item);
+                });
+            }
+
+            setupViewSwitching() {
+                const btns = document.querySelectorAll('.sidebar-btn');
+                const expenseView = document.querySelector('.expense-view');
+                const incomeView = document.querySelector('.income-view');
+
+                btns.forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        btns.forEach(b => b.classList.remove('active'));
+                        this.classList.add('active');
+                        
+                        if (this.dataset.view === 'expense') {
+                            expenseView.classList.remove('hidden');
+                            incomeView.classList.add('hidden');
+                        } else {
+                            expenseView.classList.add('hidden');
+                            incomeView.classList.remove('hidden');
+                        }
+                    });
+                });
+            }
+        }
+
+        // Эхлүүлэх
+        document.addEventListener('DOMContentLoaded', () => {
+            new FinancialDashboard().init();
+        });
+    </script>
+</body>
+</html>

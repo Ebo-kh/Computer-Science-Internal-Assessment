@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Tracking - ЭНХБОЛД</title>
+    <link rel="stylesheet" href="upload.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="pdf-processor.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="upload-header">
+        <h1>Upload Bank Statement</h1>
+        <a href="financial.html" class="back-link" id="backLink" style="display: none;">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </header>
+
+    <!-- Main Content -->
+    <main class="upload-main">
+        <div class="upload-container">
+            <!-- Left Column -->
+            <div class="left-column">
+                <!-- Upload New Statement -->
+                <section class="upload-section">
+                    <h2>Upload New Statement</h2>
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-content">
+                            <i class="fas fa-file-pdf upload-icon"></i>
+                            <p class="upload-title">PDF</p>
+                            <p class="upload-instruction">Upload your bank statement</p>
+                            <p class="upload-hint">Drag & drop your PDF bank statement here or click to browse</p>
+                            <button class="browse-btn" id="browseBtn">Browse Files</button>
+                        </div>
+                        <input type="file" id="fileInput" accept=".pdf" style="display: none;">
+                    </div>
+                    <p class="supported-formats">Supported formats: PDF (up to 50MB)</p>
+                    <p class="status-text" id="statusText">Ready to upload</p>
+                </section>
+
+                <!-- Recently Uploaded -->
+                <section class="recent-section">
+                    <h2>Recently Uploaded</h2>
+                    <div class="recent-list" id="recentList">
+                        <!-- Files will be added here dynamically -->
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right Column -->
+            <div class="right-column">
+                <!-- Upload Instructions -->
+                <section class="instructions-section">
+                    <h2>Upload Instructions</h2>
+                    <h3>How to upload your bank statement</h3>
+                    <ul class="instructions-list">
+                        <li>
+                            <i class="fas fa-check-circle"></i>
+                            <span>Download your bank statement in PDF format from your online banking portal</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-check-circle"></i>
+                            <span>Ensure the statement is from the last 90 days for accurate processing</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-check-circle"></i>
+                            <span>Make sure the file size is under 50MB for optimal performance</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-check-circle"></i>
+                            <span>Verify that all transaction details are clearly visible in the PDF</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-check-circle"></i>
+                            <span>After upload, allow up to 2 minutes for processing before viewing transactions</span>
+                        </li>
+                    </ul>
+                </section>
+
+                <!-- Supported Banks -->
+                <section class="banks-section">
+                    <h2>Supported Banks</h2>
+                    <ul class="banks-list">
+                        <li>
+                            <i class="fas fa-building"></i>
+                            <span>Khaan bank, Golomt Bank, Wells Fargo, Citibank</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-building"></i>
+                            <span>Capital One, TD Bank, US Bank, PNC</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-building"></i>
+                            <span>Credit unions and regional banks</span>
+                        </li>
+                    </ul>
+                </section>
+            </div>
+        </div>
+    </main>
+
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const browseBtn = document.getElementById('browseBtn');
+        const statusText = document.getElementById('statusText');
+        const recentList = document.getElementById('recentList');
+        const backLink = document.getElementById('backLink');
+        const uploadMain = document.querySelector('.upload-main');
+
+        // Load recent files from localStorage
+        function loadRecentFiles() {
+            const recentFiles = JSON.parse(localStorage.getItem('recentFiles') || '[]');
+            recentList.innerHTML = '';
+            
+            recentFiles.forEach((file, index) => {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'recent-item';
+                fileItem.innerHTML = `
+                    <i class="fas fa-file-pdf pdf-icon"></i>
+                    <div class="file-info">
+                        <div class="file-name">${file.name}</div>
+                        <div class="file-details">${file.date} • ${file.size}</div>
+                    </div>
+                    <div class="file-actions">
+                        <i class="fas fa-eye view-icon" onclick="viewFile(${index})"></i>
+                        <i class="fas fa-trash delete-icon" onclick="deleteFile(${index})"></i>
+                    </div>
+                `;
+                recentList.appendChild(fileItem);
+            });
+        }
+
+        // Format file size
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+        }
+
+        // Format date
+        function formatDate() {
+            const now = new Date();
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            return `${months[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`;
+        }
+
+        // Handle file upload
+        async function handleFileUpload(file) {
+            if (file.type !== 'application/pdf') {
+                statusText.textContent = 'Error: Please upload a PDF file';
+                statusText.style.color = '#e74c3c';
+                return;
+            }
+
+            if (file.size > 50 * 1024 * 1024) {
+                statusText.textContent = 'Error: File size must be under 50MB';
+                statusText.style.color = '#e74c3c';
+                return;
+            }
+
+            statusText.textContent = 'Uploading...';
+            statusText.style.color = '#3498db';
+
+            try {
+                // Save file to localStorage for processing
+                const fileReader = new FileReader();
+                fileReader.onload = async function(e) {
+                    try {
+                        // Save file data
+                        const fileData = {
+                            name: file.name,
+                            size: file.size,
+                            data: e.target.result,
+                            type: file.type
+                        };
+                        localStorage.setItem('uploadedFileData', JSON.stringify(fileData));
+                        
+                        // Save to recent files
+                        const recentFiles = JSON.parse(localStorage.getItem('recentFiles') || '[]');
+                        recentFiles.unshift({
+                            name: file.name,
+                            size: formatFileSize(file.size),
+                            date: `Uploaded on ${formatDate()}`,
+                            file: file.name
+                        });
+                        localStorage.setItem('recentFiles', JSON.stringify(recentFiles.slice(0, 5)));
+
+                        // Mark as uploaded
+                        localStorage.setItem('hasUploaded', 'true');
+                        localStorage.setItem('uploadedFile', file.name);
+
+                        statusText.textContent = 'Upload successful! Processing PDF...';
+                        statusText.style.color = '#27ae60';
+
+                        // Process PDF file
+                        if (typeof FinancialApp !== 'undefined') {
+                            const app = new FinancialApp();
+                            // Convert base64 back to file for processing
+                            const byteCharacters = atob(e.target.result.split(',')[1]);
+                            const byteNumbers = new Array(byteCharacters.length);
+                            for (let i = 0; i < byteCharacters.length; i++) {
+                                byteNumbers[i] = byteCharacters.charCodeAt(i);
+                            }
+                            const byteArray = new Uint8Array(byteNumbers);
+                            const blob = new Blob([byteArray], { type: 'application/pdf' });
+                            const pdfFile = new File([blob], file.name, { type: 'application/pdf' });
+                            
+                            await app.processPDF(pdfFile);
+                        }
+
+                        // Show financial page after processing
+                        setTimeout(() => {
+                            showFinancialPage();
+                        }, 1000);
+
+                        loadRecentFiles();
+                    } catch (error) {
+                        console.error('Error processing file:', error);
+                        statusText.textContent = 'Upload successful! Redirecting...';
+                        setTimeout(() => {
+                            showFinancialPage();
+                        }, 1000);
+                    }
+                };
+                fileReader.readAsDataURL(file);
+            } catch (error) {
+                console.error('Error reading file:', error);
+                statusText.textContent = 'Error reading file';
+                statusText.style.color = '#e74c3c';
+            }
+        }
+
+        // Show financial page
+        function showFinancialPage() {
+            // Redirect to financial page
+            window.location.href = 'financial.html';
+        }
+
+        // View file
+        function viewFile(index) {
+            const recentFiles = JSON.parse(localStorage.getItem('recentFiles') || '[]');
+            if (recentFiles[index]) {
+                alert(`Viewing: ${recentFiles[index].name}`);
+            }
+        }
+
+        // Delete file
+        function deleteFile(index) {
+            const recentFiles = JSON.parse(localStorage.getItem('recentFiles') || '[]');
+            recentFiles.splice(index, 1);
+            localStorage.setItem('recentFiles', JSON.stringify(recentFiles));
+            loadRecentFiles();
+        }
+
+        // Browse button click
+        browseBtn.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        // File input change
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                handleFileUpload(file);
+            }
+        });
+
+        // Drag and drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('drag-over');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('drag-over');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('drag-over');
+            const file = e.dataTransfer.files[0];
+            if (file) {
+                handleFileUpload(file);
+            }
+        });
+
+        // Back link
+        backLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            window.location.href = 'upload.html';
+        });
+
+        // Check if already uploaded and redirect
+        if (localStorage.getItem('hasUploaded') === 'true' && !window.location.search.includes('upload=true')) {
+            // Only redirect if not explicitly on upload page
+            const currentPage = window.location.pathname.split('/').pop();
+            if (currentPage === 'upload.html' || currentPage === '') {
+                // Allow user to stay on upload page if they want
+            }
+        }
+
+        // Load recent files on page load
+        loadRecentFiles();
+    </script>
+</body>
+</html>
